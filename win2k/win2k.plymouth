@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Win2K theme
+Description=Win2K theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/win2k
+ScriptFile=/usr/share/plymouth/themes/win2k/win2k.script

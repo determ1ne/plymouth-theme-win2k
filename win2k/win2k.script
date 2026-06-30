@@ -1,0 +1,105 @@
+# background
+bg_image = Image("bg.png");
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+bg_width = bg_image.GetWidth();
+bg_height = bg_image.GetHeight();
+scale_w = screen_width / bg_width;
+scale_h = screen_height / bg_height;
+
+if (scale_w < wcale_h) {
+  scale = scale_w;
+} else {
+  scale = scale_h;
+}
+
+scaled_image = bg_image.Scale(bg_width * scale, bg_height * scale);
+scaled_width = scaled_image.GetWidth();
+scaled_height = scaled_image.GetHeight();
+offset_x = (screen_width - scaled_width) / 2;
+offset_y = (screen_height - scaled_height) / 2;
+
+bg_sprite = Sprite(scaled_image);
+bg_sprite.SetPosition(offset_x, offset_y);
+bg_sprite.SetZ(-100);
+
+# black fill
+black_img = Image("black.png");
+if (offset_x > 0) {
+  scaled_black_img = black_img.Scale(offset_x, screen_height);
+  black_sprite_a = Sprite(scaled_black_img);
+  black_sprite_b = Sprite(scaled_black_img);
+  black_sprite_a.SetPosition(0, 0);
+  black_sprite_b.SetPosition(screen_width - offset_x, 0);
+  black_sprite_a.SetZ(10);
+  black_sprite_b.SetZ(10);
+}
+if (offset_y > 0) {
+  scaled_black_img = black_img.Scale(screen_weight, offset_y);
+  black_sprite_a = Sprite(scaled_black_img);
+  black_sprite_b = Sprite(scaled_black_img);
+  black_sprite_a.SetPosition(0, 0);
+  black_sprite_b.SetPosition(0, screen_height - offset_y);
+  black_sprite_a.SetZ(10);
+  black_sprite_b.SetZ(10);
+}
+
+# progress bar
+pb_image = Image("block.png");
+pb_width = pb_image.GetWidth();
+pb_height = pb_image.GetHeight();
+scaled_pb_image = pb_image.Scale(pb_width * scale, pb_height * scale);
+
+pb_start_x = 274 * scale + offset_x;
+pb_start_y = 437 * scale + offset_y;
+
+max_blocks = 18;
+for (i = 0; i < max_blocks; i++) {
+  pb_sprites[i] = Sprite(scaled_pb_image);
+  pb_sprites[i].SetPosition(pb_start_x + i * (pb_width + 1) * scale, pb_start_y);
+  pb_sprites[i].SetOpacity(0);
+  pb_sprites[i].SetZ(0);
+}
+
+# marquee bar
+mb_img = Image("bar.png");
+mb_width = mb_img.GetWidth();
+mb_height = mb_img.GetHeight();
+scaled_mb_img = mb_img.Scale(mb_width * scale, mb_height * scale + 1);
+mb_start_y = 416 * scale + offset_y;
+mb_base_x = offset_x;
+
+mb_sprite_a = Sprite(scaled_mb_img);
+mb_sprite_b = Sprite(scaled_mb_img);
+mb_sprite_a.SetZ(0);
+mb_sprite_b.SetZ(0);
+mb_sprite_a.SetY(mb_start_y);
+mb_sprite_b.SetY(mb_start_y);
+
+mb_scroll_offset = 0;
+mb_speed = 4;
+scaled_mb_width = Math.Int(mb_width * scale);
+
+fun progress_cb(duration, progress) {
+  blocks_to_show = Math.Int(progress * max_blocks);
+  for (i = 0; i < max_blocks; i++) {
+    if (i < blocks_to_show) {
+      pb_sprites[i].SetOpacity(1);
+    } else {
+      pb_sprites[i].SetOpacity(0);
+    }
+  }
+}
+
+fun refresh_cb() {
+  mb_scroll_offset += mb_speed;
+  rel_x = Math.Int(mb_scroll_offset) % scaled_mb_width;
+  a_x = mb_base_x + rel_x;
+  mb_sprite_a.SetX(a_x);
+  b_x = a_x - scaled_mb_width;
+  mb_sprite_b.SetX(b_x);
+}
+
+Plymouth.SetBootProgressFunction(progress_cb);
+Plymouth.SetRefreshFunction(refresh_cb);
